@@ -48,7 +48,7 @@ def _save(fig, name):
 
 
 def fig_accuracy():
-    """1. Forecast accuracy ladder (same 4,112 rows, lower QLIKE is better)."""
+    """1. Forecast accuracy ladder (same rows for every model, lower QLIKE is better)."""
     d = pd.read_csv(OUT / "slope_results.csv").sort_values("QLIKE", ascending=False)
     labels = {"Naive": "Naive (tomorrow = today)", "HAR-RV (log)": "HAR-RV",
               "HAR+VIX+FOMC (log)": "HAR + VIX + FOMC", "HAR+VIX+FOMC+Slope (log)": "HAR + VIX + FOMC + slope"}
@@ -63,7 +63,8 @@ def fig_accuracy():
     ax.set_xlim(0, d["QLIKE"].max() * 1.15)
     ax.set_xlabel("QLIKE loss, next-day S&P 500 variance (lower is better)")
     ax.set_title("Each added input made the forecast more accurate")
-    _note(ax, "Walk-forward, 2010-07 to 2026-11 (4,112 days). Each step's gain is significant at p < 0.01 "
+    n = len(pd.read_csv(OUT / "slope_forecasts.csv"))
+    _note(ax, f"Walk-forward, 2010-07 to 2026-11 ({n:,} days). Each step's gain is significant at p < 0.01 "
           "(Diebold-Mariano; the VIX and FOMC steps on the longer 2004-2026 sample).", width=95)
     _save(fig, "1_forecast_accuracy.png")
 
