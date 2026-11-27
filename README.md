@@ -66,10 +66,10 @@ Every idea tested, including the ones that failed. "Lag 1" means orders are plac
 | Phase | Question | What was tested | Result | Verdict |
 |---|---|---|---|---|
 | 1 | Can a simple model forecast next-day S&P 500 variance? | Naive, rolling mean, HAR-RV (levels and log), walk-forward from 2004 | HAR beats both baselines (DM −6 to −18) | **Kept**: HAR-RV (log) is the base model |
-| 2 | Does information known at the close help? | VIX as implied variance; scheduled-FOMC-tomorrow flag | VIX cuts QLIKE 0.398 → 0.363; FOMC flag 0.363 → 0.360 (p = 0.003) | **Kept** (log form) |
+| 2 | Does information known at the close help? | VIX as implied variance; scheduled-FOMC-tomorrow flag | VIX cuts QLIKE 0.398 → 0.364; FOMC flag 0.364 → 0.360 (p = 0.003) | **Kept** (log form) |
 | 2 | Levels HAR with VIX | Same inputs, unlogged | 5% of forecasts hit the 1e-8 floor in calm markets; QLIKE explodes | **Rejected**: log form only |
 | 3 | Can the forecasts drive long/short volatility trades? | Walk-forward logistic signals on VXX/SVXY with confidence-based sizing | 5 years: $10k → $13.9k vs $17.7k holding SVXY and $16.9k SPY. 10 years: $14.6k vs $39.6k SPY, −67% max drawdown | **Rejected** |
-| 4 | Does the VIX term structure help? | ln(VIX3M / VIX), chosen on 2010-2015, checked on 2016+ | QLIKE 0.360 → 0.346; DM −4.98 (all), −4.04 (holdout) | **Kept**: best forecaster |
+| 4 | Does the VIX term structure help? | ln(VIX3M / VIX), chosen on 2010-2015, checked on 2016+ | QLIKE 0.360 → 0.346; DM −5.04 (all), −4.11 (holdout) | **Kept**: best forecaster |
 | 4 | Other candidate inputs | Overnight gap, daily VIX change, down-day flag, SKEW, VVIX, day of week, options expiry, fitting directly on QLIKE, VIX9D slope | No holdout gain (VIX9D only on a short sample) | **Rejected** |
 | 5 | Do the forecasts make money? | SPY weight = min(1, typical vol / forecast vol) for each model | Volatility down a third, drawdown −34% → −18%; Sharpe +0.03 to +0.08, all CIs include zero | Risk reduction only |
 | 6 | Can we earn more than SPY? | Managed SPY with leverage dial k = 1.25 and 1.5 | k = 1.5: 17.5% vs 15.4% a year, smaller drawdown, same Sharpe | More return for more risk, needs leverage |
@@ -100,7 +100,7 @@ Every idea tested, including the ones that failed. "Lag 1" means orders are plac
 
 ### Data
 
-- **S&P 500 index (`^GSPC`)**: 2000-01-03 to 2026-11-10 (6,755 days).
+- **S&P 500 index (`^GSPC`)**: 2000-01-03 to 2026-11-25 (6,766 days).
 - **Volatility indices**: VIX, VIX3M (from 2006-07) and VIX9D.
 - **ETFs**: SPY, IEF, GLD, VXX, UVXY, SVXY, and 15 iShares country funds, all dividend-adjusted.
 - **Cash**: the 13-week T-bill rate (`^IRX`).
@@ -115,25 +115,25 @@ The inputs are all known at the close of day t:
 - `vix_var` = (VIX / 100)^2 / 252, the VIX on the same daily-variance scale.
 - `fomc_next` = 1 if tomorrow is a scheduled Fed decision day.
 
-The log models are back-transformed with `exp(pred + 0.5 * residual variance)`. Levels forecasts are floored at 1e-8. The out-of-sample forecasts cover 5,733 days (2004-01-28 to 2026-11-09).
+The log models are back-transformed with `exp(pred + 0.5 * residual variance)`. Levels forecasts are floored at 1e-8. The out-of-sample forecasts cover 5,744 days (2004-01-28 to 2026-11-24).
 
 | Model | QLIKE | 2004-07 | 2008-09 | 2010-19 | 2020+ |
 |---|---|---|---|---|---|
-| Naive | 0.7694 | 0.7868 | 0.6895 | 0.7943 | 0.7463 |
-| Rolling mean | 0.4788 | 0.3743 | 0.3737 | 0.5144 | 0.5175 |
-| HAR-RV (levels) | 0.4009 | 0.3865 | 0.3252 | 0.4246 | 0.3969 |
-| HAR-RV (log) | 0.3981 | 0.3710 | 0.3215 | 0.4173 | 0.4079 |
-| HAR+VIX (log) | 0.3633 | 0.3429 | 0.3216 | 0.3746 | 0.3708 |
-| HAR+VIX+FOMC (log) | **0.3595** | 0.3418 | 0.3205 | 0.3722 | 0.3625 |
-| HAR+VIX (levels) | 76.47 | 19.46 | 0.3345 | 143.85 | 33.13 |
-| HAR+VIX+FOMC (levels) | 78.78 | 18.45 | 0.3343 | 151.40 | 30.35 |
+| Naive | 0.7700 | 0.7868 | 0.6895 | 0.7943 | 0.7486 |
+| Rolling mean | 0.4793 | 0.3743 | 0.3737 | 0.5144 | 0.5191 |
+| HAR-RV (levels) | 0.4013 | 0.3865 | 0.3252 | 0.4246 | 0.3982 |
+| HAR-RV (log) | 0.3984 | 0.3710 | 0.3215 | 0.4173 | 0.4090 |
+| HAR+VIX (log) | 0.3635 | 0.3429 | 0.3216 | 0.3746 | 0.3714 |
+| HAR+VIX+FOMC (log) | **0.3597** | 0.3418 | 0.3205 | 0.3722 | 0.3633 |
+| HAR+VIX (levels) | 76.33 | 19.46 | 0.3345 | 143.85 | 32.92 |
+| HAR+VIX+FOMC (levels) | 78.63 | 18.45 | 0.3343 | 151.40 | 30.16 |
 
 | Model A | Model B | Mean QLIKE diff | DM stat | p-value |
 |---|---|---|---|---|
-| HAR-RV (log) | Naive | −0.371 | −18.46 | < 1e-70 |
-| HAR-RV (log) | Rolling mean | −0.081 | −8.08 | < 1e-15 |
-| HAR+VIX (log) | HAR-RV (log) | −0.035 | −7.21 | < 1e-12 |
-| HAR+VIX+FOMC (log) | HAR+VIX (log) | −0.004 | −2.99 | 0.003 |
+| HAR-RV (log) | Naive | −0.372 | −18.51 | < 1e-70 |
+| HAR-RV (log) | Rolling mean | −0.081 | −8.12 | < 1e-15 |
+| HAR+VIX (log) | HAR-RV (log) | −0.035 | −7.25 | < 1e-12 |
+| HAR+VIX+FOMC (log) | HAR+VIX (log) | −0.004 | −2.97 | 0.003 |
 
 - **MSE misleads here.** It is dominated by a few extreme days, which is why QLIKE is preferred.
 - **VIX makes the monthly realized term redundant**: its coefficient falls to 0.005. On a Fed decision day, variance is about 1.6 times higher with the other inputs held fixed.
@@ -162,26 +162,26 @@ The model was almost always short volatility, and its stated confidence was roug
 
 ### Phase 4: VIX term-structure slope
 
-The new input is `vix_slope = ln(VIX3M / VIX)`. All models are scored on the same 4,112 days (2010-07 to 2026-11). The candidate was fixed in advance, chosen on 2010-2015 and checked on 2016+.
+The new input is `vix_slope = ln(VIX3M / VIX)`. All models are scored on the same 4,123 days (2010-07 to 2026-11). The candidate was fixed in advance, chosen on 2010-2015 and checked on 2016+.
 
 | Model | QLIKE (all) | 2010-2015 | 2016+ (holdout) |
 |---|---|---|---|
-| Naive | 0.7646 | 0.7739 | 0.7599 |
-| HAR-RV (log) | 0.4056 | 0.3876 | 0.4147 |
-| HAR+VIX+FOMC (log) | 0.3597 | 0.3409 | 0.3693 |
-| HAR+VIX+FOMC+Slope (log) | **0.3460** | 0.3293 | 0.3544 |
+| Naive | 0.7655 | 0.7739 | 0.7613 |
+| HAR-RV (log) | 0.4061 | 0.3876 | 0.4154 |
+| HAR+VIX+FOMC (log) | 0.3601 | 0.3409 | 0.3698 |
+| HAR+VIX+FOMC+Slope (log) | **0.3462** | 0.3293 | 0.3547 |
 
-Against HAR+VIX+FOMC, the slope model's DM statistic is −4.98 on all days and −4.04 on the holdout. Against plain HAR it is −7.48.
+Against HAR+VIX+FOMC, the slope model's DM statistic is −5.04 on all days and −4.11 on the holdout. Against plain HAR it is −7.53.
 
 ### Phase 5: volatility-managed SPY
 
-`python -m src.volmanaged`. The weight is `min(1, c_t / sigma_t)`, where `sigma_t` is the model's forecast volatility and `c_t` is its expanding median. There is no leverage, the rest sits in T-bills, and costs are 2 bps. The sample is 4,092 days (2010-08 to 2026-11), with same-close orders.
+`python -m src.volmanaged`. The weight is `min(1, c_t / sigma_t)`, where `sigma_t` is the model's forecast volatility and `c_t` is its expanding median. There is no leverage, the rest sits in T-bills, and costs are 2 bps. The sample is 4,103 days (2010-08 to 2026-11), with same-close orders.
 
 | | CAGR | Volatility | Sharpe | Max drawdown | Worst day |
 |---|---|---|---|---|---|
-| Buy & hold SPY | 14.4% | 16.9% | 0.79 | −33.7% | −10.9% |
-| Managed, HAR-RV (log) | 11.8% | 11.8% | 0.87 | −18.1% | −4.2% |
-| Managed, HAR+VIX+FOMC+Slope (log) | 10.8% | 11.4% | 0.82 | −20.0% | −4.3% |
+| Buy & hold SPY | 14.1% | 17.0% | 0.77 | −33.7% | −10.9% |
+| Managed, HAR-RV (log) | 11.5% | 11.8% | 0.85 | −18.1% | −4.2% |
+| Managed, HAR+VIX+FOMC+Slope (log) | 10.5% | 11.4% | 0.80 | −19.9% | −4.3% |
 
 Sharpe differences against buy & hold range from +0.03 to +0.08, and every 95% interval includes zero. A one-day delay gives the same picture (`outputs/volmanaged_*_lag1.csv`).
 
@@ -193,15 +193,15 @@ Sharpe differences against buy & hold range from +0.03 to +0.08, and every 95% i
 |---|---|---|---|---|
 | Buy & hold SPY | 15.4% | 16.7% | 0.84 | −33.7% |
 | Managed SPY, k = 1.5 (HAR-RV) | 17.5% | 19.3% | 0.85 | −27.6% |
-| Managed SPY, k = 1.25 (HAR-RV) | 14.9% | 16.6% | 0.82 | −23.4% |
+| Managed SPY, k = 1.25 (HAR-RV) | 14.8% | 16.6% | 0.82 | −23.4% |
 | SVXY in contango, else cash | 11.6% | 31.0% | 0.46 | −58.3% |
-| 50% SPY + 50% SVXY in contango | 14.4% | 21.8% | 0.65 | −37.9% |
+| 50% SPY + 50% SVXY in contango | 14.3% | 21.8% | 0.65 | −37.9% |
 
 - **The leverage dial (k) adds return at the same Sharpe.** Exposure is capped at 2x, with borrowing at T-bills + 0.5%.
 - **The longer 2004-2026 sample** compares k = 1.5 with SPY:
-  - return: 13.3% against 10.7% a year
+  - return: 13.0% against 10.4% a year
   - maximum drawdown: −39% against −55%
-  - Sharpe: 0.65 against 0.54
+  - Sharpe: 0.63 against 0.53
 - **The SVXY strategies only looked good with same-close orders.** With a one-day delay, both fall below SPY.
 
 ### Phase 7: multi-asset risk parity
