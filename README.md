@@ -12,7 +12,7 @@ The checks against fooling myself were:
 - Results come with bootstrap confidence intervals and a Sharpe ratio deflated for the number of strategies tried.
 - The final test was pre-registered: its rules were committed to git before the data was downloaded.
 
-Python (pandas, statsmodels, scipy, matplotlib), free Yahoo Finance data, 58 unit tests including no-look-ahead checks.
+Python (pandas, statsmodels, scipy, matplotlib), free Yahoo Finance data, 64 unit tests including no-look-ahead checks.
 
 ---
 
@@ -279,7 +279,7 @@ Requires Python 3.14 (versions pinned in `requirements.txt`). The tests need no 
 python3 -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest                       # 58 tests
+python -m pytest                       # 64 tests
 
 python -m src.run_phase1               # Phases 1-2 (add --refresh to re-download)
 python -m src.backtest --lag 1 --years 10   # Phase 3
@@ -308,7 +308,7 @@ src/
   sheet_export.py, sheet_overview.py              Google Sheet payloads (values)
   sheet_style.py                                  Google Sheet formatting requests, generated from the payloads
   make_charts.py                                  README figures
-tests/                                            58 tests, incl. no-look-ahead checks
+tests/                                            64 tests, incl. no-look-ahead checks
 scripts/fetch_fomc_dates.py                       FOMC calendar from federalreserve.gov
 data/events/                                      FOMC dates (data/raw/ is cached, not committed)
 outputs/                                          result CSVs, charts, Sheet payloads

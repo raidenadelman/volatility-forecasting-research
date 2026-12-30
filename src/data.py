@@ -10,8 +10,9 @@ Usage from the command line:
 """
 
 import argparse
-from datetime import date
+from datetime import datetime, time, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -25,6 +26,26 @@ VIX_CACHE_PATH = ROOT / "data" / "raw" / "vix.csv"
 
 PRICE_COLUMNS = ["Open", "High", "Low", "Close"]
 
+MARKET_TZ = ZoneInfo("America/New_York")
+# The day's bar counts as final from this New York time: stocks close at 16:00 and
+# the VIX at 16:15, plus a margin for Yahoo to settle.
+BAR_FINAL_TIME = time(16, 30)
+
+
+def default_end(now: datetime | None = None) -> str:
+    """Return the download end date (YYYY-MM-DD) that keeps only completed bars.
+
+    yfinance leaves the end date itself out. Once today's bar is final the end is
+    tomorrow, so today is included. Before that it is today, because a partial bar
+    would understate the High/Low range. "Today" is New York's date.
+    `now` must be timezone-aware; it defaults to the current time.
+    """
+    now = (now or datetime.now(MARKET_TZ)).astimezone(MARKET_TZ)
+    end = now.date()
+    if now.time() >= BAR_FINAL_TIME:
+        end += timedelta(days=1)
+    return end.isoformat()
+
 
 def download_data(start: str = START_DATE, end: str | None = None,
                   ticker: str = TICKER) -> pd.DataFrame:
@@ -35,7 +56,7 @@ def download_data(start: str = START_DATE, end: str | None = None,
     """
     import yfinance as yf  # imported here so cached runs work even without network libs
 
-    end = end or date.today().isoformat()
+    end = end or default_end()
     try:
         # auto_adjust=False keeps the raw Open/High/Low/Close (an index has no
         # dividends/splits to adjust anyway).
