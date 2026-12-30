@@ -59,6 +59,7 @@ def load() -> dict:
 
     ma = _csv("multiasset_stats_lag1.csv")
     n["ma"] = ma[ma["sample"] == "All"].set_index("model")
+    n["ma_end"] = str(_csv("multiasset_weights.csv", index_col=0).index[-1])[:7]
     rb = _csv("robustness_stats_lag1.csv")
     n["rb"] = rb.set_index(["model", "sample"])
     n["rb_ci"] = _csv("robustness_sharpe_diff_lag1.csv")
@@ -77,6 +78,9 @@ def load() -> dict:
     n["p3_10y"] = _csv("backtest_stats_lag1_10y.csv", index_col=0)
     n["p3_cal"] = _csv("backtest_calibration_lag1_10y.csv")
     n["p3_year"] = _csv("backtest_yearly_lag1_10y.csv", index_col=0)
+    # Last backtest day (YYYY-MM), for the tab's headings
+    n["p3_5y_end"] = str(_csv("backtest_daily_lag1.csv", index_col=0).index[-1])[:7]
+    n["p3_10y_end"] = str(_csv("backtest_daily_lag1_10y.csv", index_col=0).index[-1])[:7]
     return n
 
 
@@ -118,7 +122,7 @@ def overview(n) -> list:
              f"of return a year for about a third smaller crashes (average 2008-09 drawdown "
              f"{_pct(n['intl_dd08_bh'], 0)} to {_pct(n['intl_dd08_man'], 0)} across 14 countries). It does not support "
              "a claim of beating the market. This is research on historical data, not investment advice."],
-            B, ["Headline comparison: 2007-01 to 2026-11, one-day execution delay, trading costs included"],
+            B, [f"Headline comparison: 2007-01 to {n['ma_end']}, one-day execution delay, trading costs included"],
             ["Strategy", "Return per year", "Volatility", "Sharpe (excess of cash)", "Max drawdown"]]
     pts = [("Buy & hold SPY", spy), ("60/40 SPY/IEF", ma.loc["60/40 SPY/IEF"]),
            ("Equal weight SPY/IEF/GLD, 5-point band", ew),
@@ -140,7 +144,7 @@ def overview(n) -> list:
              ["Robustness", "8", "Realistic rebalancing, trend filter, sub-periods, deflated Sharpe"],
              ["International", "9", "Pre-registered out-of-sample test on 14 country funds"],
              ["Methods", "All", "Safeguards, limitations and how to reproduce"],
-             ["Daily forecasts", "1-2", "Last 252 days of forecasts vs actual volatility (refreshed each weekday)"],
+             ["Daily forecasts", "1-2", "Last 252 days of forecasts vs actual volatility (as of the last refresh)"],
              ["Run info", "1-2", "Data ranges and settings of the latest run"],
              B, [f"Last built {date.today().isoformat()} from outputs/*.csv (python -m src.sheet_overview)."]]
     return rows
@@ -216,8 +220,8 @@ def vol_signals(n) -> list:
              "on the gap between VIX and our forecast, VIX vs its 1-year mean, VIX momentum, the VIX/VIX3M term "
              "structure and the FOMC flag gives P(volatility rises). Sizing fixed in advance: full size at 65%+ "
              "confidence, half size at 55-65%, flat below. 5 bps costs, one-day execution delay."],
-            B, ["Last 5 years (to 2026-11)"]] + table(n["p3_5y"])
-    rows += [B, ["Last 10 years (to 2026-11)"]] + table(n["p3_10y"])
+            B, [f"Last 5 years (to {n['p3_5y_end']})"]] + table(n["p3_5y"])
+    rows += [B, [f"Last 10 years (to {n['p3_10y_end']})"]] + table(n["p3_10y"])
     cal = n["p3_cal"]
     rows += [B, ["Were the stated confidences honest? (10 years)"],
              ["Signal", "Confidence bucket", "Days", "Stated confidence", "Actual hit rate"]]
@@ -242,7 +246,7 @@ def methods() -> list:
             ["Walk-forward fitting", "Expanding window (1,000 days for the S&P index, 500 for ETFs), refit every 21 "
              "days. A forecast made at day t never uses data after day t."],
             ["No-look-ahead tests", "Automated tests change future prices, VIX values and FOMC dates and confirm earlier "
-             "forecasts and weights do not move (58 tests in total)."],
+             "forecasts and weights do not move (64 tests in total)."],
             ["Scoring", "QLIKE (standard loss for variance forecasts) and MSE; Diebold-Mariano tests with Newey-West "
              "standard errors."],
             ["Execution delay", "Orders execute one trading day after the signal (lag 1) in every headline result."],

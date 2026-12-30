@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-from src.data import ROOT, load_data, load_vix
+from src.data import ROOT, default_end, load_data, load_vix
 from src.evaluate import walk_forward
 from src.features import build_features
 from src.models import FULL_FEATURES, HARLogModel
@@ -53,7 +53,7 @@ def load_yahoo_close(ticker: str, refresh: bool = False) -> pd.Series:
     path = RAW_DIR / f"close_{ticker.strip('^').lower()}.csv"
     if path.exists() and not refresh:
         return pd.read_csv(path, index_col=0, parse_dates=True)["Close"].rename(ticker)
-    raw = yf.download(ticker, start="2000-01-01", auto_adjust=True, progress=False)
+    raw = yf.download(ticker, start="2000-01-01", end=default_end(), auto_adjust=True, progress=False)
     if raw is None or raw.empty:
         raise RuntimeError(f"No data returned for {ticker}; check your connection and retry.")
     raw.columns = raw.columns.get_level_values(0)
