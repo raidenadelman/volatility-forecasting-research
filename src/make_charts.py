@@ -63,8 +63,9 @@ def fig_accuracy():
     ax.set_xlim(0, d["QLIKE"].max() * 1.15)
     ax.set_xlabel("QLIKE loss, next-day S&P 500 variance (lower is better)")
     ax.set_title("Each added input made the forecast more accurate")
-    n = len(pd.read_csv(OUT / "slope_forecasts.csv"))
-    _note(ax, f"Walk-forward, 2010-07 to 2026-11 ({n:,} days). Each step's gain is significant at p < 0.01 "
+    fc = pd.read_csv(OUT / "slope_forecasts.csv", index_col=0)
+    n = len(fc)
+    _note(ax, f"Walk-forward, 2010-07 to {fc.index[-1][:7]} ({n:,} days). Each step's gain is significant at p < 0.01 "
           "(Diebold-Mariano; the VIX and FOMC steps on the longer 2004-2026 sample).", width=95)
     _save(fig, "1_forecast_accuracy.png")
 
@@ -95,7 +96,8 @@ def fig_accuracy_vs_value():
     ax.set_xlabel("Forecast loss, QLIKE (more accurate to the right)")
     ax.set_ylabel("Sharpe of the managed SPY portfolio")
     ax.set_title("Past a basic model, better forecasts did not make a better portfolio")
-    _note(ax, "Volatility-managed SPY, one-day execution delay, 2010-08 to 2026-11. Sharpe differences vs "
+    end = pd.read_csv(OUT / "slope_forecasts.csv", index_col=0).index[-1][:7]
+    _note(ax, f"Volatility-managed SPY, one-day execution delay, 2010-08 to {end}. Sharpe differences vs "
           "buy & hold are all inside their 95% bootstrap intervals.", width=100)
     _save(fig, "2_accuracy_vs_value.png")
 
@@ -126,7 +128,8 @@ def fig_price_of_protection():
     ax.set_xlabel("Worst peak-to-trough loss, % (smaller is better)")
     ax.set_ylabel("Return per year, %")
     ax.set_title("The price of protection: a little return buys much smaller crashes")
-    _note(ax, "2007-01 to 2026-11, one-day execution delay, trading costs included. Orange = the most "
+    end = str(pd.read_csv(OUT / "multiasset_weights.csv", index_col=0).index[-1])[:7]
+    _note(ax, f"2007-01 to {end}, one-day execution delay, trading costs included. Orange = the most "
           "robust option found (Phase 8).", width=95)
     _save(fig, "3_price_of_protection.png")
 
@@ -152,7 +155,8 @@ def fig_international():
     a2.scatter(t["sharpe_diff"], y, s=40, color=BLUE, edgecolor=SURFACE, linewidth=2, zorder=3)
     a2.tick_params(axis="y", length=0); a2.grid(axis="y", visible=False)
     a2.set_xlabel("Sharpe change vs buy & hold (dot) and 95% interval")
-    a2.set_title("Sharpe: no gain (average −0.02)", pad=30)
+    avg = f"{t['sharpe_diff'].mean():.2f}".replace("-", "−")
+    a2.set_title(f"Sharpe: no gain (average {avg})", pad=30)
     fig.suptitle("Out-of-sample test on 14 international funds (rules committed before the data)",
                  x=0.0, ha="left", fontsize=13, fontweight="bold", y=1.035)
     _note(a1, "iShares country ETFs, 2002-2026, one-day delay, 10 bps costs. Belgium excluded by the "
